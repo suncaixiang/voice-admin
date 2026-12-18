@@ -3,30 +3,6 @@ package com.voice.admin.web.config;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.spring.MybatisSqlSessionFactoryBean;
-import com.voice.config.cache.BannerCache;
-import com.voice.config.cache.CountryCache;
-import com.voice.config.cache.SensitiveWordCache;
-import com.voice.config.cache.UserSettingCache;
-import com.voice.config.service.impl.BannerServiceImpl;
-import com.voice.config.service.impl.CountryServiceImpl;
-import com.voice.config.service.impl.SensitiveWordServiceImpl;
-import com.voice.config.service.impl.UserSettingServiceImpl;
-import com.voice.room.service.impl.RoomServiceImpl;
-import com.voice.user.service.impl.AdminMomentSupport;
-import com.voice.user.service.impl.MediaChangeServiceImpl;
-import com.voice.user.service.impl.MediaResourceServiceImpl;
-import com.voice.user.service.impl.MediaReviewCoordinator;
-import com.voice.user.service.impl.MediaReviewHandlers;
-import com.voice.user.service.impl.MediaReviewServiceImpl;
-import com.voice.user.service.impl.MomentCommentSupport;
-import com.voice.user.service.impl.MomentImageReviewServiceImpl;
-import com.voice.user.service.impl.MomentRowSupport;
-import com.voice.user.service.impl.MomentServiceImpl;
-import com.voice.user.service.impl.MomentViewSupport;
-import com.voice.user.service.impl.OnlineUserListSupport;
-import com.voice.user.service.impl.RelationListSupport;
-import com.voice.user.service.impl.UsableUserIdsImpl;
-import com.voice.user.service.impl.UserFeedbackServiceImpl;
 import com.zaxxer.hikari.HikariDataSource;
 import javax.sql.DataSource;
 import org.apache.ibatis.annotations.Mapper;
@@ -35,8 +11,8 @@ import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.util.StringUtils;
@@ -48,16 +24,9 @@ import org.springframework.util.StringUtils;
  */
 @Configuration
 @EnableConfigurationProperties(UserDataSourceProperties.class)
-@Import({SensitiveWordServiceImpl.class, SensitiveWordCache.class, UserSettingServiceImpl.class, UserSettingCache.class,
-        CountryServiceImpl.class, CountryCache.class, BannerServiceImpl.class, BannerCache.class,
-        UsableUserIdsImpl.class, MediaResourceServiceImpl.class,
-        MediaChangeServiceImpl.class, MediaReviewServiceImpl.class, MediaReviewCoordinator.class, MediaReviewHandlers.class,
-        MomentServiceImpl.class, MomentImageReviewServiceImpl.class, MomentViewSupport.class,
-        MomentRowSupport.class, AdminMomentSupport.class, MomentCommentSupport.class, RelationListSupport.class,
-        OnlineUserListSupport.class, UserFeedbackServiceImpl.class,
-        com.voice.user.manager.LoginSessions.class, com.voice.user.service.impl.UserPresenceServiceImpl.class})
-@org.springframework.context.annotation.ComponentScan(basePackageClasses = RoomServiceImpl.class)
-@MapperScan(basePackages = {"com.voice.config.dao", "com.voice.user.dao", "com.voice.room.dao"},
+// 后台正常装配公共业务组件，不启用定时调度。业务 Mapper 统一使用 voice 库。
+@ComponentScan({"com.voice.config", "com.voice.user", "com.voice.room"})
+@MapperScan(basePackages = {"com.voice.config", "com.voice.user", "com.voice.room"},
         annotationClass = Mapper.class, sqlSessionFactoryRef = "userSqlSessionFactory")
 public class UserLibraryConfig {
     /**

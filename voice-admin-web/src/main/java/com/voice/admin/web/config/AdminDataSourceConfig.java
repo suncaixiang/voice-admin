@@ -5,14 +5,12 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.config.GlobalConfig;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.spring.MybatisSqlSessionFactoryBean;
-import com.voice.config.mybatis.MysqlPaginationConfiguration;
 import com.zaxxer.hikari.HikariDataSource;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 
 import javax.sql.DataSource;
@@ -23,7 +21,6 @@ import javax.sql.DataSource;
  * @author scx
  */
 @Configuration
-@Import(MysqlPaginationConfiguration.class)
 public class AdminDataSourceConfig {
     /** 未指定事务管理器的后台写入必须提交到后台库。 */
     @Bean
