@@ -1,0 +1,85 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: -1
+      max-request-size: -1
+  jackson:
+    time-zone: GMT+3
+    serialization:
+      write-dates-as-timestamps: false
+  datasource:
+    hikari:
+      connection-init-sql: "SET time_zone = '+03:00'"
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+    banner: false
+
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+      force-response: true
+  tomcat:
+    max-http-form-post-size: 6MB
+    max-swallow-size: 6MB
+
+voice:
+  security:
+    trust-forwarded: false
+    token:
+      admin-redis-key-prefix: "auth:admin:"
+  docs:
+    enabled: false
+  cache:
+    ttl: 10m
+  web:
+    cors-origin-patterns: []
+  content-security:
+    enabled: false
+    region: eu-central-1
+    endpoint: green-cip-vpc.eu-central-1.aliyuncs.com
+    service: postImageCheckByVL_global
+    role-name: ""
+    disable-imds-v1: true
+    connect-timeout-millis: 3000
+    read-timeout-millis: 6000
+  storage:
+    s3:
+      enabled: false
+      region: eu-central-1
+      bucket: ""
+      access-key-id: ""
+      secret-access-key: ""
+      cloudfront-domain: ""
+  agora:
+    chat:
+      app-id: ""
+      app-certificate: ""
+      rest-host: ""
+      user-token-ttl: 24h
+      app-token-ttl: 24h
+      connect-timeout-millis: 3000
+      read-timeout-millis: 6000
+
+knife4j:
+  enable: false
+  production: true
+  setting:
+    language: zh_cn
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+        "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+        "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<!--
+  存量基线。按「文件 + 检查」豁免引入门禁时已经存在的违规。
+  新文件不要加到这里。旧文件上同一检查的新增违规仍被豁免，新文件没有对应条目。
+-->
+<suppressions>
+    <suppress checks="MissingJavadocMethodCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]auth[/\\]AdminSessions\.java"/>
+    <suppress checks="JavadocVariableCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]media[/\\]service[/\\]impl[/\\]AdminMediaServiceImpl\.java"/>
+    <suppress checks="JavadocVariableCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]support[/\\]AdminAudit\.java"/>
+    <suppress checks="MissingJavadocMethodCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]support[/\\]AdminAudit\.java"/>
+    <suppress checks="MissingJavadocTypeCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]support[/\\]AdminAudit\.java"/>
+    <suppress checks="JavadocStyleCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]support[/\\]AdminContext\.java"/>
+    <suppress checks="JavadocVariableCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]support[/\\]AdminContext\.java"/>
+    <suppress checks="MissingJavadocMethodCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]support[/\\]AdminContext\.java"/>
+    <suppress checks="MissingJavadocMethodCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]support[/\\]AdminMasks\.java"/>
+    <suppress checks="MissingJavadocMethodCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]support[/\\]AdminRedisKeys\.java"/>
+    <suppress checks="MissingJavadocMethodCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]support[/\\]ClientAgents\.java"/>
+    <suppress checks="MissingJavadocMethodCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]system[/\\]AdminOperation\.java"/>
+    <suppress checks="MissingJavadocMethodCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]system[/\\]AdminPermissionAspect\.java"/>
+    <suppress checks="MissingJavadocMethodCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]system[/\\]AdminViews\.java"/>
+    <suppress checks="MissingJavadocMethodCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]system[/\\]RequirePermission\.java"/>
+    <suppress checks="JavadocVariableCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]system[/\\]dao[/\\]SysLoginLogSql\.java"/>
+    <suppress checks="JavadocVariableCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]system[/\\]dao[/\\]SysOperationLogSql\.java"/>
+    <suppress checks="UnusedImportsCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]system[/\\]dao[/\\]SysUserMapper\.java"/>
+    <suppress checks="JavadocVariableCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]system[/\\]dao[/\\]SysUserSql\.java"/>
+    <suppress checks="UnusedImportsCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]system[/\\]service[/\\]impl[/\\]AdminRoleServiceImpl\.java"/>
+    <suppress checks="ConstantNameCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]system[/\\]service[/\\]impl[/\\]AdminUserServiceImpl\.java"/>
+    <suppress checks="JavadocVariableCheck" files="voice-admin-service[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]system[/\\]service[/\\]impl[/\\]AdminUserServiceImpl\.java"/>
+    <suppress checks="ConstantNameCheck" files="voice-admin-web[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]VoiceAdminApplication\.java"/>
+    <suppress checks="JavadocVariableCheck" files="voice-admin-web[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]VoiceAdminApplication\.java"/>
+    <suppress checks="MissingJavadocMethodCheck" files="voice-admin-web[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]VoiceAdminApplication\.java"/>
+    <suppress checks="MissingJavadocMethodCheck" files="voice-admin-web[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]web[/\\]auth[/\\]AdminAuthFilter\.java"/>
+    <suppress checks="JavadocVariableCheck" files="voice-admin-web[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]web[/\\]auth[/\\]AdminCorsFilter\.java"/>
+    <suppress checks="ConstantNameCheck" files="voice-admin-web[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]web[/\\]auth[/\\]AdminOperationAspect\.java"/>
+    <suppress checks="IllegalThrowsCheck" files="voice-admin-web[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]web[/\\]auth[/\\]AdminOperationAspect\.java"/>
+    <suppress checks="JavadocVariableCheck" files="voice-admin-web[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]web[/\\]auth[/\\]AdminOperationAspect\.java"/>
+    <suppress checks="MissingJavadocMethodCheck" files="voice-admin-web[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]web[/\\]auth[/\\]AdminOperationAspect\.java"/>
+    <suppress checks="JavadocVariableCheck" files="voice-admin-web[/\\]src[/\\]main[/\\]java[/\\]com[/\\]voice[/\\]admin[/\\]web[/\\]media[/\\]AdminMediaController\.java"/>
+</suppressions>

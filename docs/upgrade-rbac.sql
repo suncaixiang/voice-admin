@@ -1,0 +1,11 @@
+-- 仅存量后台库执行一次。新库直接使用 sys-rbac.sql。
+ALTER TABLE sys_user
+  ADD auth_version BIGINT NOT NULL DEFAULT 0 COMMENT '登录失效版本',
+  ADD permission_version BIGINT NOT NULL DEFAULT 0 COMMENT '权限快照版本';
+CREATE TABLE IF NOT EXISTS sys_rbac_guard (
+  id TINYINT NOT NULL COMMENT '权限变更串行锁，固定为1',
+  created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间，UTC+3',
+  modified DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间，UTC+3',
+  PRIMARY KEY (id)
+) ENGINE=InnoDB COMMENT '后台权限写入互斥';
+INSERT IGNORE INTO sys_rbac_guard (id) VALUES (1);

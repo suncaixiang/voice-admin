@@ -1,0 +1,49 @@
+spring:
+  datasource:
+    url: "${DB_URL:jdbc:mysql://8.220.74.132:3306/voice_admin?useUnicode=true&characterEncoding=utf8&connectionTimeZone=GMT%2B3&serverTimezone=GMT%2B3}"
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:pu4w5gGSHhsXzW6}
+  data:
+    redis:
+      host: ${REDIS_HOST:8.220.74.132}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:pu4w5gGSHhsXzW6}
+
+voice:
+  user-datasource:
+    url: "${USER_DB_URL:jdbc:mysql://8.220.74.132:3306/voice?useUnicode=true&characterEncoding=utf8&connectionTimeZone=GMT%2B3&serverTimezone=GMT%2B3}"
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:pu4w5gGSHhsXzW6}
+  security:
+    trust-forwarded: false
+  docs:
+    enabled: true
+  web:
+    cors-origin-patterns:
+      - "http://127.0.0.1:*"
+      - "http://localhost:*"
+  storage:
+    s3:
+      enabled: true
+      region: eu-central-1
+      bucket: voice-app-test-media
+      access-key-id: ${AWS_ACCESS_KEY_ID:}
+      secret-access-key: ${AWS_SECRET_ACCESS_KEY:}
+      cloudfront-domain: https://dw9ce6vn4ihnf.cloudfront.net/
+  agora:
+    chat:
+      app-id: "0260ee3d65324045a66880ad7c101a80"
+      app-certificate: "1c39a24ffed144c2b758dad27581ddad"
+      rest-host: a71.easemob.com
+
+knife4j:
+  enable: true
+  production: false
+  setting:
+    language: zh_cn
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

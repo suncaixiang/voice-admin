@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!--
+      Lombok 把 lombok.Generated 标在方法上。SpotBugs 4.9 的 Annotation 过滤只认类注解，
+      所以按访问器方法名排除「暴露内部可变对象」。记录组件的访问器不使用 get/set/is 前缀，不在此列。
+    -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+        <Method name="~^(get|set|is)[A-Z].*"/>
+    </Match>
+    <!-- 存量基线：类 + 缺陷模式。新类不要加到这里。同一类上该模式的新增缺陷仍被豁免。 -->
+    <Match>
+        <Class name="com.voice.admin.module.config.model.request.AdminCountryPageQuery"/>
+        <Bug pattern="EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC"/>
+    </Match>
+    <Match>
+        <Class name="com.voice.admin.module.config.model.request.AdminSensitiveWordPageQuery"/>
+        <Bug pattern="EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC"/>
+    </Match>
+    <Match>
+        <Class name="com.voice.admin.module.system.model.request.AdminLoginLogQuery"/>
+        <Bug pattern="EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC"/>
+    </Match>
+    <Match>
+        <Class name="com.voice.admin.module.system.model.request.AdminOperationLogQuery"/>
+        <Bug pattern="EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC"/>
+    </Match>
+    <Match>
+        <Class name="com.voice.admin.module.system.model.request.AdminRolePageQuery"/>
+        <Bug pattern="EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC"/>
+    </Match>
+    <Match>
+        <Class name="com.voice.admin.module.system.model.request.AdminUserPageQuery"/>
+        <Bug pattern="EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC"/>
+    </Match>
+    <Match>
+        <Class name="com.voice.admin.module.user.model.request.AdminMomentPageQuery"/>
+        <Bug pattern="EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC"/>
+    </Match>
+    <Match>
+        <Class name="com.voice.admin.support.AdminContext$Session"/>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+    <Match>
+        <Class name="com.voice.admin.system.AdminViews"/>
+        <Bug pattern="BX_UNBOXING_IMMEDIATELY_REBOXED"/>
+    </Match>
+    <Match>
+        <Class name="com.voice.admin.system.service.impl.AdminMenuServiceImpl"/>
+        <Bug pattern="BX_UNBOXING_IMMEDIATELY_REBOXED"/>
+    </Match>
+    <Match>
+        <Class name="com.voice.admin.system.service.impl.AdminRoleServiceImpl"/>
+        <Bug pattern="BX_UNBOXING_IMMEDIATELY_REBOXED"/>
+    </Match>
+</FindBugsFilter>

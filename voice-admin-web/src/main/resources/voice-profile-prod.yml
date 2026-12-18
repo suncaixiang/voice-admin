@@ -1,0 +1,49 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+voice:
+  user-datasource:
+    url: ${USER_DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  security:
+    trust-forwarded: true
+  docs:
+    enabled: false
+  web:
+    cors-origin-patterns: []
+  content-security:
+    enabled: ${CONTENT_SECURITY_ENABLED:false}
+    endpoint: ${CONTENT_SECURITY_ENDPOINT:green-cip-vpc.eu-central-1.aliyuncs.com}
+    role-name: ${CONTENT_SECURITY_ROLE_NAME:}
+  storage:
+    s3:
+      enabled: ${AWS_S3_ENABLED:false}
+      region: ${AWS_S3_REGION:}
+      bucket: ${AWS_S3_BUCKET:}
+      access-key-id: ${AWS_ACCESS_KEY_ID:}
+      secret-access-key: ${AWS_SECRET_ACCESS_KEY:}
+      cloudfront-domain: ${AWS_CLOUDFRONT_DOMAIN:}
+  agora:
+    chat:
+      app-id: ${AGORA_CHAT_APP_ID:}
+      app-certificate: ${AGORA_CHAT_APP_CERTIFICATE:}
+      rest-host: ${AGORA_CHAT_REST_HOST:}
+
+knife4j:
+  enable: false
+  production: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
