@@ -38,6 +38,7 @@ public class SysMenuDO extends AbstractObject {
     /** 菜单图标。 */
     private String icon;
     /** 权限标识。目录可空，按钮必填。 */
+    @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String permissionCode;
     /** 排序，小的在前。 */
     private Integer sort;

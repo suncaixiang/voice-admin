@@ -200,7 +200,12 @@ public class AdminUserServiceImpl implements AdminUserService {
             granting.addAll(menus.enabledCodes(ids));
         }
         AdminRules.subset(operator.getPermissions(), granting, operator.isProtectedAdmin());
-        AdminAudit.set(String.valueOf(id), String.valueOf(links.listRoleIds(id)), String.valueOf(ids));
+        List<Long> previous = links.listRoleIds(id);
+        AdminAudit.set(String.valueOf(id), String.valueOf(previous), String.valueOf(ids));
+        // 完成授权校验和审计后再判重，提交顺序变化无需重写关联或增加权限版本。
+        if (Set.copyOf(previous).equals(Set.copyOf(ids))) {
+            return;
+        }
         links.deleteUserRoles(id);
         for (int start = 0; start < ids.size(); start += 500) {
             links.insertUserRoles(id, ids.subList(start, Math.min(start + 500, ids.size())));

@@ -150,6 +150,10 @@ public class AdminRoleServiceImpl implements AdminRoleService {
         guardProtectedRole(role, operator);
         String next = status(status);
         AdminAudit.set(String.valueOf(id), role.getStatus(), next);
+        // 重复启停保留审计，避免无效刷新。
+        if (next.equals(role.getStatus())) {
+            return;
+        }
         role.setStatus(next);
         role.setUpdatedBy(operator.getUserId());
         roles.updateById(role);
@@ -195,7 +199,12 @@ public class AdminRoleServiceImpl implements AdminRoleService {
             }
         }
         AdminRules.subset(operator.getPermissions(), granting, operator.isProtectedAdmin());
-        AdminAudit.set(String.valueOf(id), String.valueOf(links.listMenuIds(id)), String.valueOf(ids));
+        List<Long> previous = links.listMenuIds(id);
+        AdminAudit.set(String.valueOf(id), String.valueOf(previous), String.valueOf(ids));
+        // 完成授权校验和审计后再判重，提交顺序变化无需重写关联或增加权限版本。
+        if (Set.copyOf(previous).equals(Set.copyOf(ids))) {
+            return;
+        }
         links.deleteRoleMenus(id);
         for (int start = 0; start < ids.size(); start += 500) {
             links.insertRoleMenus(id, ids.subList(start, Math.min(start + 500, ids.size())));

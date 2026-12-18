@@ -88,8 +88,10 @@ public class AdminMenuServiceImpl implements AdminMenuService {
         AdminAudit.set(String.valueOf(id), previous.getMenuName(), menu.getMenuName());
         menu.setUpdatedBy(operator.getUserId());
         menus.updateById(menu);
-        // 菜单上的权限或启停一变，持有它的账号不能继续用 60 秒前的权限缓存。
-        invalidator.invalidate(links.listUserIdsByMenu(menu.getId()));
+        // 名称、排序和图标只影响菜单树，权限缓存仅保存启用的权限码。
+        if (!java.util.Objects.equals(effectivePermission(previous), effectivePermission(menu))) {
+            invalidator.invalidate(links.listUserIdsByMenu(menu.getId()));
+        }
     }
 
     @Override
@@ -118,11 +120,16 @@ public class AdminMenuServiceImpl implements AdminMenuService {
         guardPermission(menu.getPermissionCode(), operator);
         String next = AdminStatus.require(status).name();
         AdminAudit.set(String.valueOf(id), menu.getStatus(), next);
+        if (next.equals(menu.getStatus())) {
+            return;
+        }
         menu.setStatus(next);
         menu.setUpdatedBy(operator.getUserId());
         menus.updateById(menu);
-        // 停用后权限不应继续生效，持有它的账号缓存要马上失效。
-        invalidator.invalidate(links.listUserIdsByMenu(id));
+        // 纯目录没有权限码，启停不会改变权限集合。
+        if (menu.getPermissionCode() != null && !menu.getPermissionCode().isBlank()) {
+            invalidator.invalidate(links.listUserIdsByMenu(id));
+        }
     }
 
     @Override
@@ -147,6 +154,12 @@ public class AdminMenuServiceImpl implements AdminMenuService {
         SysMenuDO menu = request.clone(SysMenuDO.class);
         menu.setId(null);
         return menu;
+    }
+
+    /** 与权限查询 SQL 保持一致，停用或未配置权限码的菜单不授予权限。 */
+    private static String effectivePermission(SysMenuDO menu) {
+        String code = menu.getPermissionCode();
+        return AdminStatus.ENABLED.name().equals(menu.getStatus()) && code != null && !code.isBlank() ? code : null;
     }
 
     private void prepare(SysMenuDO menu, long id) {

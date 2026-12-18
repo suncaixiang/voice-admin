@@ -12,6 +12,7 @@ import com.voice.admin.system.AdminOperator;
 import com.voice.admin.system.AdminViews;
 import com.voice.admin.system.dao.SysLinkMapper;
 import com.voice.admin.system.dao.SysMenuMapper;
+import com.voice.admin.system.dao.SysRoleMapper;
 import com.voice.admin.system.dao.SysOperationLogMapper;
 import com.voice.admin.system.dataobject.SysMenuDO;
 import com.voice.admin.system.dataobject.SysOperationLogDO;
@@ -19,6 +20,7 @@ import com.voice.admin.system.dataobject.SysRoleDO;
 import com.voice.admin.system.model.AdminOperationLogCommand;
 import com.voice.admin.system.service.impl.AdminLogServiceImpl;
 import com.voice.admin.system.service.impl.AdminMenuServiceImpl;
+import com.voice.admin.system.service.impl.AdminRoleServiceImpl;
 import com.voice.admin.user.service.impl.AdminMomentServiceImpl;
 import com.voice.common.api.OffsetPage;
 import com.voice.config.model.CountryQuery;
@@ -88,6 +90,7 @@ class AdminMappingTest {
         row.setId(5L);
         row.setDeleted(0L);
         row.setCreatedBy(7L);
+        row.setStatus("ENABLED");
         when(menus.selectById(5L)).thenReturn(row);
         when(links.listUserIdsByMenu(5L)).thenReturn(List.of(8L));
         var request = new AdminMenuSaveDTO();
@@ -103,6 +106,16 @@ class AdminMappingTest {
         }
         var saved = ArgumentCaptor.forClass(SysMenuDO.class);
         verify(menus).updateById(saved.capture());
+        org.mockito.Mockito.verifyNoInteractions(invalidator, links);
+        // 停用有权限码的菜单时必须立即刷新，重复停用不重复刷新。
+        row.setPermissionCode("test:read");
+        operator.setProtectedAdmin(true);
+        try {
+            service.changeStatus(5L, "DISABLED", operator);
+            service.changeStatus(5L, "DISABLED", operator);
+        } finally {
+            AdminAudit.take();
+        }
         verify(invalidator).invalidate(List.of(8L));
         assertEquals(5L, saved.getValue().getId());
         assertEquals(7L, saved.getValue().getCreatedBy());
@@ -110,6 +123,37 @@ class AdminMappingTest {
         assertEquals(0L, saved.getValue().getDeleted());
         assertEquals("New", saved.getValue().getMenuName());
         assertEquals(0, saved.getValue().getVisible());
+    }
+
+    /** 重排和重复提交不改变权限，仍校验菜单并保留审计。 */
+    @Test
+    void unchangedRoleMenusKeepPermissionVersion() {
+        var service = new AdminRoleServiceImpl();
+        var roles = mock(SysRoleMapper.class);
+        var menus = mock(SysMenuMapper.class);
+        var links = mock(SysLinkMapper.class);
+        var invalidator = mock(PermissionCacheInvalidator.class);
+        ReflectionTestUtils.setField(service, "roles", roles);
+        ReflectionTestUtils.setField(service, "menus", menus);
+        ReflectionTestUtils.setField(service, "links", links);
+        ReflectionTestUtils.setField(service, "policy", mock(ProtectedAdminPolicy.class));
+        ReflectionTestUtils.setField(service, "invalidator", invalidator);
+        var role = new SysRoleDO();
+        role.setDeleted(0L);
+        when(roles.selectById(7L)).thenReturn(role);
+        when(links.listMenuIds(7L)).thenReturn(List.of(1L, 2L));
+        when(menus.activeRows(List.of(2L, 1L))).thenReturn(List.of(new SysMenuDO(), new SysMenuDO()));
+        var operator = new AdminOperator();
+        operator.setProtectedAdmin(true);
+        try {
+            service.authorize(7L, List.of(2L, 1L, 2L), operator);
+            assertNotNull(AdminAudit.take());
+        } finally {
+            AdminAudit.take();
+        }
+        verify(menus).activeRows(List.of(2L, 1L));
+        verify(links).listMenuIds(7L);
+        org.mockito.Mockito.verifyNoMoreInteractions(links, invalidator);
     }
 
     /** 复制操作日志后仍要重新生成脱敏快照及服务端审计时间。 */

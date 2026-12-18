@@ -1,5 +1,6 @@
 package com.voice.admin.room.service.impl;
 
+import com.voice.room.service.RoomBackgroundService;
 import com.voice.admin.module.room.model.request.AdminRoomBackgroundPageQuery;
 import com.voice.admin.module.room.model.request.AdminRoomBackgroundSaveDTO;
 import com.voice.admin.module.room.model.request.AdminRoomCreateDTO;
@@ -10,7 +11,7 @@ import com.voice.admin.room.service.AdminRoomService;
 import com.voice.admin.support.AdminAudit;
 import com.voice.common.api.OffsetPage;
 import com.voice.infrastructure.media.MediaStorageService;
-import com.voice.room.dataobject.RoomBackgroundDO;
+import com.voice.room.model.RoomBackgroundView;
 import com.voice.room.model.RoomAdminQuery;
 import com.voice.room.model.RoomBackgroundQuery;
 import com.voice.room.model.RoomView;
@@ -34,6 +35,9 @@ public class AdminRoomServiceImpl implements AdminRoomService {
     /** 房间规则。 */
     @Resource
     private RoomService rooms;
+    /** 运营图库读写独立于房间列表。 */
+    @Resource
+    private RoomBackgroundService backgrounds;
     /** 对象键拼公开地址。 */
     @Resource
     private MediaStorageService storage;
@@ -84,9 +88,9 @@ public class AdminRoomServiceImpl implements AdminRoomService {
     public OffsetPage<AdminRoomBackgroundVO> pageBackgrounds(AdminRoomBackgroundPageQuery query) {
         // 未传筛选条件时沿用 Core 的默认分页。
         RoomBackgroundQuery condition = query == null ? new RoomBackgroundQuery() : query.clone(RoomBackgroundQuery.class);
-        OffsetPage<RoomBackgroundDO> result = rooms.pageBackgrounds(condition);
+        OffsetPage<RoomBackgroundView> result = backgrounds.pageBackgrounds(condition);
         List<AdminRoomBackgroundVO> items = new ArrayList<>(result.items().size());
-        for (RoomBackgroundDO row : result.items()) {
+        for (RoomBackgroundView row : result.items()) {
             items.add(background(row));
         }
         return new OffsetPage<>(items, result.total(), result.page(), result.size());
@@ -99,7 +103,7 @@ public class AdminRoomServiceImpl implements AdminRoomService {
     @Transactional(transactionManager = "userTransactionManager")
     public long createBackground(AdminRoomBackgroundSaveDTO request) {
         RoomBackgroundCommand command = request.clone(RoomBackgroundCommand.class);
-        long id = rooms.createBackground(command);
+        long id = backgrounds.createBackground(command);
         AdminAudit.set(String.valueOf(id), "", request.getName());
         return id;
     }
@@ -111,7 +115,7 @@ public class AdminRoomServiceImpl implements AdminRoomService {
     @Transactional(transactionManager = "userTransactionManager")
     public void updateBackground(long id, AdminRoomBackgroundSaveDTO request) {
         RoomBackgroundCommand command = request.clone(RoomBackgroundCommand.class);
-        rooms.updateBackground(id, command);
+        backgrounds.updateBackground(id, command);
         AdminAudit.set(String.valueOf(id), "", request.getName());
     }
 
@@ -128,7 +132,7 @@ public class AdminRoomServiceImpl implements AdminRoomService {
     /**
      * 图库字段加上公开地址。
      */
-    private AdminRoomBackgroundVO background(RoomBackgroundDO row) {
+    private AdminRoomBackgroundVO background(RoomBackgroundView row) {
         AdminRoomBackgroundVO item = row.clone(AdminRoomBackgroundVO.class);
         item.setImageUrl(storage.publicUrl(row.getObjectKey()));
         return item;
