@@ -1,14 +1,16 @@
 spring:
   servlet:
     multipart:
-      max-file-size: -1
-      max-request-size: -1
+      max-file-size: 50MB
+      max-request-size: 52MB
+      file-size-threshold: 0B
   jackson:
     time-zone: GMT+3
     serialization:
       write-dates-as-timestamps: false
   datasource:
     hikari:
+      pool-name: voice-admin
       connection-init-sql: "SET time_zone = '+03:00'"
   data:
     redis:
@@ -32,9 +34,12 @@ server:
       force-response: true
   tomcat:
     max-http-form-post-size: 6MB
-    max-swallow-size: 6MB
+    # 容器提前拒绝超限表单时，允许有限地读完剩余请求体，避免客户端丢失错误响应。
+    max-swallow-size: 64MB
 
 voice:
+  upload:
+    max-concurrent: 4
   security:
     trust-forwarded: false
     token:

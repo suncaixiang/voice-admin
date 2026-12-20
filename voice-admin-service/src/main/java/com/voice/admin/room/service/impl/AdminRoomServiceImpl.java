@@ -1,5 +1,6 @@
 package com.voice.admin.room.service.impl;
 
+import com.voice.admin.support.AdminContext;
 import com.voice.room.service.RoomBackgroundService;
 import com.voice.admin.module.room.model.request.AdminRoomBackgroundPageQuery;
 import com.voice.admin.module.room.model.request.AdminRoomBackgroundSaveDTO;
@@ -65,8 +66,7 @@ public class AdminRoomServiceImpl implements AdminRoomService {
     public AdminRoomVO create(AdminRoomCreateDTO request) {
         CreateRoomCommand command = request.clone(CreateRoomCommand.class);
         // 后台代建允许封面为空。房主已有未解散房间时由 Core 拒绝。
-        command.setAdminCreate(true);
-        RoomView created = rooms.create(command);
+        RoomView created = rooms.createByAdmin(command, AdminContext.require().userId());
         AdminAudit.set(created.getRoomNo(), "", request.getOwnerUserId() + " " + request.getRoomName());
         return room(created);
     }
@@ -77,7 +77,7 @@ public class AdminRoomServiceImpl implements AdminRoomService {
     @Override
     @Transactional(transactionManager = "userTransactionManager")
     public void dissolve(String roomNo) {
-        rooms.dissolveByRoomNo(roomNo);
+        rooms.dissolveByRoomNo(roomNo, AdminContext.require().userId());
         AdminAudit.set(roomNo, "", "解散房间");
     }
 

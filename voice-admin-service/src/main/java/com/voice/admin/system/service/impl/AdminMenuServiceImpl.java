@@ -61,6 +61,8 @@ public class AdminMenuServiceImpl implements AdminMenuService {
     @Override
     @Transactional
     public long create(AdminMenuSaveDTO request, AdminOperator operator) {
+        // 与移动和删除共用策略行。锁后才查询父菜单，避免新增到已删除的节点。
+        policy.lock();
         SysMenuDO menu = menu(request);
         // 新建还没有主键。传 0，成环检查不会把这条未入库的菜单当成自己的上级。
         prepare(menu, 0L);

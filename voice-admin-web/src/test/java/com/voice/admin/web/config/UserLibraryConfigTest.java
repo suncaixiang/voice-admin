@@ -43,7 +43,8 @@ class UserLibraryConfigTest {
         assertThat(AnnotatedElementUtils.hasAnnotation(VoiceAdminApplication.class, EnableScheduling.class)).isFalse();
         new ApplicationContextRunner()
                 .withUserConfiguration(AdminDataSourceConfig.class, UserLibraryConfig.class)
-                .withPropertyValues("voice.user-datasource.url=jdbc:mysql://localhost/voice")
+                .withPropertyValues("voice.user-datasource.url=jdbc:mysql://localhost/voice",
+                        "spring.datasource.hikari.maximum-pool-size=6", "voice.user-datasource.hikari.maximum-pool-size=9")
                 .withBean(DataSourceProperties.class, UserLibraryConfigTest::adminDatabase)
                 .withBean(AgoraChatProperties.class, AgoraChatProperties::new)
                 .withBean(AgoraChatClient.class, () -> mock(AgoraChatClient.class))
@@ -59,8 +60,13 @@ class UserLibraryConfigTest {
                     assertThat(context).hasNotFailed().hasSingleBean(UserFeedbackService.class)
                             .hasSingleBean(UserPresenceService.class).hasSingleBean(MomentService.class)
                             .hasSingleBean(RoomService.class).hasSingleBean(CountryService.class)
-                            .hasSingleBean(ImRegisterScheduler.class).hasSingleBean(UserRelationRecalcScheduler.class)
+                            .doesNotHaveBean(ImRegisterScheduler.class).doesNotHaveBean(UserRelationRecalcScheduler.class)
+                            .doesNotHaveBean(com.voice.user.manager.CountryDatabaseUpdater.class)
                             .doesNotHaveBean(ScheduledAnnotationBeanPostProcessor.class);
+                    assertThat(context.getBean("dataSource", com.zaxxer.hikari.HikariDataSource.class)
+                            .getMaximumPoolSize()).isEqualTo(6);
+                    assertThat(context.getBean("userDataSource", com.zaxxer.hikari.HikariDataSource.class)
+                            .getMaximumPoolSize()).isEqualTo(9);
                     // 分别检查三个业务包，避免 Mapper 回退到后台主库。
                     var factory = context.getBean("userSqlSessionFactory", SqlSessionFactory.class);
                     assertThat(factory).isNotSameAs(context.getBean("sqlSessionFactory"));

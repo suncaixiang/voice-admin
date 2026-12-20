@@ -9,8 +9,8 @@ import com.voice.common.api.OffsetPage;
 import com.voice.common.bean.ObjectUtils;
 import com.voice.common.error.BizException;
 import com.voice.common.error.ErrorCode;
-import com.voice.config.dataobject.CountryDO;
 import com.voice.config.model.CountryQuery;
+import com.voice.config.dataobject.CountryDO;
 import com.voice.config.model.command.CountryCommand;
 import com.voice.config.service.CountryService;
 import com.voice.infrastructure.media.MediaStorageService;
@@ -59,7 +59,7 @@ public class AdminCountryServiceImpl implements AdminCountryService {
     @Override
     public long create(AdminCountrySaveDTO request) {
         CountryCommand command = request.clone(CountryCommand.class);
-        command.setFlagKey(flagKey(request.getFlagKey(), null));
+        command.setFlagKey(flagKey(request.getFlagKey()));
         long id = countries.create(command);
         AdminAudit.set(String.valueOf(id), "", text(request));
         return id;
@@ -67,14 +67,15 @@ public class AdminCountryServiceImpl implements AdminCountryService {
 
     @Override
     public void update(long id, AdminCountrySaveDTO request) {
-        CountryDO before = countries.get(id);
         CountryCommand command = request.clone(CountryCommand.class);
-        command.setFlagKey(flagKey(request.getFlagKey(), before.getFlagKey()));
-        countries.update(id, command);
-        AdminAudit.set(String.valueOf(id), text(before), text(request));
+        // 省略旗帜时交给 Core 使用锁内值，避免并发覆盖另一位运营人员上传的旗帜。
+        String flag = request.getFlagKey();
+        command.setFlagKey(flag == null || flag.isBlank() ? null : flagKey(flag));
+        var change = countries.update(id, command);
+        AdminAudit.set(String.valueOf(id), text(change.before()), text(change.after()));
     }
 
-    private static String text(CountryDO row) {
+    private static String text(CountryCommand row) {
         return row.getName() + " " + row.getAlpha2();
     }
 
@@ -85,13 +86,9 @@ public class AdminCountryServiceImpl implements AdminCountryService {
     /**
      * 新增必须带已上传的旗帜。修改不传对象键时保留原来的键。
      */
-    private String flagKey(String flagKey, String current) {
+    private String flagKey(String flagKey) {
         if (flagKey == null || flagKey.isBlank()) {
-            // 新增还没有旗帜。修改不传键时沿用当前键，避免把已有旗帜清掉。
-            if (current == null || current.isBlank()) {
-                throw new BizException(ErrorCode.BAD_REQUEST, "请上传旗帜");
-            }
-            return current;
+            throw new BizException(ErrorCode.BAD_REQUEST, "请上传旗帜");
         }
         // 只接受本后台已经上传的运营图，避免把用户私有对象或未登记的键当成旗帜。
         return AdminImages.requireUploaded(resources, flagKey.strip(), "旗帜不正确");

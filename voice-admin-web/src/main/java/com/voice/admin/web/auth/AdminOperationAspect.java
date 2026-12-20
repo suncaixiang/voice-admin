@@ -29,6 +29,8 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 @Component
 public class AdminOperationAspect {
     private static final Logger log = LoggerFactory.getLogger(AdminOperationAspect.class);
+    /** 每实例的审计失败累计值，便于根据告警检查日志缺口。 */
+    private final java.util.concurrent.atomic.LongAdder failures = new java.util.concurrent.atomic.LongAdder();
     /** 操作日志。 */
     @Resource
     private AdminLogService logs;
@@ -51,8 +53,8 @@ public class AdminOperationAspect {
     }
 
     private void write(AdminOperation operation, AdminLogResult result, String reason, int elapsed) {
+        AdminAudit.Snapshot snapshot = AdminAudit.take();
         try {
-            AdminAudit.Snapshot snapshot = AdminAudit.take();
             AdminContext.Session session = AdminContext.require();
             HttpServletRequest request = currentRequest();
             AdminOperationLogCommand command = new AdminOperationLogCommand();
@@ -76,7 +78,11 @@ public class AdminOperationAspect {
             logs.operation(command);
         } catch (RuntimeException ex) {
             // 日志写失败不能把已经完成的业务改成失败。
-            log.warn("operation log skipped");
+            // 运营库不可用时保留排查线索，不打印请求内容或重放已提交的用户库操作。
+            failures.increment();
+            log.warn("运营审计写入失败 requestId={} module={} action={} target={} failures={} error={}",
+                    RequestIds.current(), operation.module(), operation.type(),
+                    snapshot == null ? null : snapshot.targetId(), failures.sum(), ex.getClass().getSimpleName());
         }
     }
 

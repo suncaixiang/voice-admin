@@ -29,7 +29,7 @@ public class AdminMediaController {
     /**
      * 按场景上传图片。
      */
-    @Operation(summary = "上传图片", description = "需要登录。scene 只取 ADMIN。旗帜、Banner、用户默认图都用这个场景，不区分用途，不审核。按文件头识别图片，不看文件名。保存时提交返回的 objectKey。")
+    @Operation(summary = "上传图片", description = "需要登录。scene 只取 ADMIN。旗帜、Banner、用户默认图都用这个场景，不区分用途，不审核。单文件最多 50 MiB，整请求最多 52 MiB。按文件头识别图片，保存时提交 objectKey。")
     @PostMapping("/images/upload")
     public ApiResponse<AdminMediaObjectVO> uploadImage(@RequestParam("scene") String scene, @RequestPart("file") MultipartFile file) {
         return ApiResponse.ok(media.uploadImage(scene, file), RequestIds.current());

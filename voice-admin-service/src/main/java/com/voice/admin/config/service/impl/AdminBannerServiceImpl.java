@@ -9,8 +9,8 @@ import com.voice.common.api.OffsetPage;
 import com.voice.common.bean.ObjectUtils;
 import com.voice.common.error.BizException;
 import com.voice.common.error.ErrorCode;
-import com.voice.config.dataobject.BannerDO;
 import com.voice.config.model.BannerQuery;
+import com.voice.config.dataobject.BannerDO;
 import com.voice.config.model.command.BannerCommand;
 import com.voice.config.service.BannerService;
 import com.voice.infrastructure.media.MediaStorageService;
@@ -66,11 +66,10 @@ public class AdminBannerServiceImpl implements AdminBannerService {
 
     @Override
     public void update(long id, AdminBannerSaveDTO request) {
-        BannerDO before = banners.get(id);
         BannerCommand command = request.clone(BannerCommand.class);
         command.setImageKey(imageKey(request.getImageKey(), false));
-        banners.update(id, command);
-        AdminAudit.set(String.valueOf(id), text(before), text(request));
+        var change = banners.update(id, command);
+        AdminAudit.set(String.valueOf(id), text(change.before()), text(change.after()));
     }
 
     /**
@@ -98,7 +97,7 @@ public class AdminBannerServiceImpl implements AdminBannerService {
     /**
      * 操作日志里记下位置和标题。
      */
-    private static String text(BannerDO row) {
+    private static String text(BannerCommand row) {
         return row.getPlacement() + " " + row.getTitle();
     }
 

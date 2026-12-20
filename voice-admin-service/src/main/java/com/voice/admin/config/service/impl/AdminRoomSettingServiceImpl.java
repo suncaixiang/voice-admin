@@ -34,17 +34,13 @@ public class AdminRoomSettingServiceImpl implements AdminRoomSettingService {
 
     @Override
     public void update(AdminRoomSettingSaveDTO request) {
-        RoomSetting before = settings.get();
-        RoomSetting changes = request.clone(RoomSetting.class);
-        settings.update(changes);
-        // 省略上麦方式时 SQL 保留原值，审计也按实际生效的值记录。
-        String mode = changes.getDefaultSeatMode() == null ? before.getDefaultSeatMode() : changes.getDefaultSeatMode();
-        AdminAudit.set("1", summary(before, before.getDefaultSeatMode()), summary(changes, mode));
+        var change = settings.update(request.clone(RoomSetting.class));
+        AdminAudit.set("1", summary(change.before()), summary(change.after()));
     }
 
     /** 只记录可编辑的五个业务值，封面使用对象键以免缓存地址进入日志。 */
-    private static String summary(RoomSetting row, String mode) {
+    private static String summary(RoomSetting row) {
         return "封面=" + row.getDefaultRoomCoverKey() + " 管理员上限=" + row.getAdminLimit()
-                + " 上麦方式=" + mode + " 排麦模式=" + row.getDefaultQueueMode() + " 麦位数=" + row.getDefaultSeatCount();
+                + " 上麦方式=" + row.getDefaultSeatMode() + " 排麦模式=" + row.getDefaultQueueMode() + " 麦位数=" + row.getDefaultSeatCount();
     }
 }

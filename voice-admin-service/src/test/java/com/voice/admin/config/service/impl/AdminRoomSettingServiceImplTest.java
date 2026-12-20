@@ -43,6 +43,11 @@ class AdminRoomSettingServiceImplTest {
         row.setDefaultSeatCount(12);
         row.setDefaultRoomCoverKey(COVER);
         when(settings.get()).thenReturn(row);
+        when(settings.update(org.mockito.ArgumentMatchers.any())).thenAnswer(call -> {
+            RoomSetting saved = call.getArgument(0);
+            saved.setDefaultSeatMode("FREE");
+            return new com.voice.config.model.ConfigChange<>(row, saved);
+        });
         when(storage.publicUrl(COVER)).thenReturn("cover-url");
     }
 
@@ -73,6 +78,7 @@ class AdminRoomSettingServiceImplTest {
         request.setDefaultSeatCount(6);
         request.setDefaultQueueMode("MANUAL");
         service.update(request);
+        verify(settings, org.mockito.Mockito.never()).get();
         var saved = ArgumentCaptor.forClass(RoomSetting.class);
         verify(settings).update(saved.capture());
         assertEquals(COVER, saved.getValue().getDefaultRoomCoverKey());

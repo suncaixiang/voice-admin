@@ -228,26 +228,27 @@ class AdminMappingTest {
         assertEquals("https://cdn/cover", result.getImages().getFirst().getUrl());
     }
 
-    /** 代建允许空封面，保留指定房主和后台标志。 */
+    /** 代建允许空封面，保留指定房主并传递当前后台账号。 */
     @Test
     void roomCreationKeepsAdminPrivileges() {
         RoomService rooms = mock(RoomService.class);
         AdminRoomServiceImpl service = new AdminRoomServiceImpl();
         ReflectionTestUtils.setField(service, "rooms", rooms);
         ReflectionTestUtils.setField(service, "storage", mock(MediaStorageService.class));
-        when(rooms.create(any())).thenReturn(new RoomView());
+        when(rooms.createByAdmin(any(), org.mockito.ArgumentMatchers.eq(9L))).thenReturn(new RoomView());
         AdminRoomCreateDTO request = new AdminRoomCreateDTO();
         request.setOwnerUserId("37261948");
         request.setRoomName("Night Talk");
+        AdminContext.set(new AdminContext.Session(9L, "admin", "", false, true, java.util.Set.of()));
         try {
             service.create(request);
         } finally {
+            AdminContext.clear();
             // 单元测试未经过审计切面，手动消费本线程快照。
             AdminAudit.take();
         }
         ArgumentCaptor<CreateRoomCommand> command = ArgumentCaptor.forClass(CreateRoomCommand.class);
-        verify(rooms).create(command.capture());
-        assertTrue(command.getValue().isAdminCreate());
+        verify(rooms).createByAdmin(command.capture(), org.mockito.ArgumentMatchers.eq(9L));
         assertEquals("37261948", command.getValue().getOwnerUserId());
         assertEquals("Night Talk", command.getValue().getRoomName());
         assertNull(command.getValue().getCoverKey());

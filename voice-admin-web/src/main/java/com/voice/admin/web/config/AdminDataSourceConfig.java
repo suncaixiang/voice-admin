@@ -35,7 +35,8 @@ public class AdminDataSourceConfig {
      */
     @Bean
     @Primary
-    public DataSource dataSource(DataSourceProperties properties) {
+    @org.springframework.boot.context.properties.ConfigurationProperties("spring.datasource.hikari")
+    public HikariDataSource dataSource(DataSourceProperties properties) {
         HikariDataSource dataSource = properties.initializeDataSourceBuilder().type(HikariDataSource.class).build();
         dataSource.setConnectionInitSql("SET time_zone = '+03:00'");
         dataSource.setPoolName("voice-admin");

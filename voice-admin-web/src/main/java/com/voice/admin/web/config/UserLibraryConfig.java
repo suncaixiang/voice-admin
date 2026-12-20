@@ -33,7 +33,8 @@ public class UserLibraryConfig {
      * 用户库连接池。时区和后台库一致。
      */
     @Bean
-    public DataSource userDataSource(UserDataSourceProperties properties) {
+    @org.springframework.boot.context.properties.ConfigurationProperties("voice.user-datasource.hikari")
+    public HikariDataSource userDataSource(UserDataSourceProperties properties) {
         if (!StringUtils.hasText(properties.getUrl())) {
             // 启动时就失败。拖到第一次查用户库时，后台接口会以连接错误而不是配置错误暴露。
             throw new IllegalStateException("voice.user-datasource.url 未配置");

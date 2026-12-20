@@ -62,6 +62,9 @@ public class AdminUserServiceImpl implements AdminUserService {
     /** 密码哈希。 */
     @Resource
     private AdminPasswords passwords;
+    /** 口令计算完成后才启动运营库事务。 */
+    @Resource(name = "transactionManager")
+    private org.springframework.transaction.PlatformTransactionManager transactionManager;
 
     @Override
     public OffsetPage<AdminUserVO> page(AdminUserPageQuery query) {
@@ -215,42 +218,58 @@ public class AdminUserServiceImpl implements AdminUserService {
         invalidator.invalidate(List.of(id));
     }
 
+    /** 先预检保护规则，摘要计算期间不占用策略锁和数据库连接。 */
     @Override
-    @Transactional
     public void resetPassword(long id, String password, AdminOperator operator) {
-        policy.lock();
-        SysUserDO user = require(id);
+        var target = require(id);
+        long operatorId = operator.getUserId();
+        var actor = operatorId == id ? target : require(operatorId);
         AdminRules.protectedTarget(operator.isProtectedAdmin(), protectedAccount(id));
         password(password);
-        user.setPasswordHash(passwords.hash(password));
-        // 重置后的口令是管理员设定的，下次登录必须先改掉。
-        user.setMustChangePassword(1);
-        user.setUpdatedBy(operator.getUserId());
-        users.updateById(user);
-        // 旧口令对应的会话不能继续用。
-        users.revoke(id);
-        // 日志只记动作，不记新口令。
+        String hash = passwords.hash(password);
+        new org.springframework.transaction.support.TransactionTemplate(transactionManager).executeWithoutResult(tx -> {
+            policy.lock();
+            requireCurrentOperator(actor);
+            // 角色和菜单可能在口令计算期间被调整，必须使用锁内的实际授权。
+            boolean admin = enabledProtected(operatorId);
+            if (!admin && !menus.listPermissionCodes(operatorId).contains("system:user:reset-password")) {
+                throw new BizException(ErrorCode.FORBIDDEN);
+            }
+            AdminRules.protectedTarget(admin, protectedAccount(id));
+            // 更新行数同时复核目标未删除和认证版本未变化。
+            if (users.changeCredential(id, target.getAuthVersion(), hash, 1, operatorId) != 1) {
+                throw new BizException(ErrorCode.CONFLICT);
+            }
+        });
         AdminAudit.set(String.valueOf(id), null, "password reset");
     }
 
+    /** 本人改密必须验证原口令，旧校验结果不能覆盖并发重置。 */
     @Override
-    @Transactional
     public void changePassword(long userId, String oldPassword, String newPassword) {
-        policy.lock();
         SysUserDO user = require(userId);
-        // 不核对旧密码的话，拿到仍有效 Token 的人就能改掉口令。
         if (!passwords.matches(oldPassword, user.getPasswordHash())) {
             throw new BizException(ErrorCode.AUTH_FAILED, "原密码不正确");
         }
         password(newPassword);
-        user.setPasswordHash(passwords.hash(newPassword));
-        // 自己改完就不再强制改密，否则下次请求仍会被拦住。
-        user.setMustChangePassword(0);
-        user.setUpdatedBy(userId);
-        users.updateById(user);
-        // 其他设备上的旧会话要失效。当前 Token 也作废，需要重新登录。
-        users.revoke(userId);
+        String hash = passwords.hash(newPassword);
+        new org.springframework.transaction.support.TransactionTemplate(transactionManager).executeWithoutResult(tx -> {
+            policy.lock();
+            requireCurrentOperator(user);
+            if (users.changeCredential(userId, user.getAuthVersion(), hash, 0, userId) != 1) {
+                throw new BizException(ErrorCode.CONFLICT);
+            }
+        });
         AdminAudit.set(String.valueOf(userId), null, "password changed");
+    }
+
+    /** 登录人被停用、凭证撤销或已改密时，禁止沿用计算前的权限。 */
+    private void requireCurrentOperator(SysUserDO previous) {
+        SysUserDO current = require(previous.getId());
+        if (!AdminStatus.ENABLED.matches(current.getStatus()) || current.getAuthVersion() != previous.getAuthVersion()
+                || !java.util.Objects.equals(current.getPasswordHash(), previous.getPasswordHash())) {
+            throw new BizException(ErrorCode.UNAUTHORIZED);
+        }
     }
 
     @Override

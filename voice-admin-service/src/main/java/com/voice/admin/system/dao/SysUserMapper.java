@@ -19,6 +19,15 @@ import java.util.List;
  */
 @Mapper
 public interface SysUserMapper extends BaseMapper<SysUserDO> {
+    /** 在撤销旧会话的同一条更新中写入凭证，避免把登录时间和状态等旧值写回。 */
+    @Update("""
+            UPDATE sys_user SET password_hash=#{hash}, must_change_password=#{mustChange},
+                updated_by=#{operatorId}, auth_version=auth_version+1
+            WHERE id=#{id} AND deleted=0 AND auth_version=#{version}
+            """)
+    int changeCredential(@Param("id") long id, @Param("version") long version, @Param("hash") String hash,
+                         @Param("mustChange") int mustChange, @Param("operatorId") long operatorId);
+
     /** 所有影响受保护账号数量的写操作先锁同一行，再读取业务快照。 */
     @Select("SELECT id FROM sys_rbac_guard WHERE id=1 FOR UPDATE")
     Integer lockPolicy();

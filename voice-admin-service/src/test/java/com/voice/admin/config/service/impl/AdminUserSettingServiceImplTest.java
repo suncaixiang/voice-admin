@@ -116,6 +116,8 @@ class AdminUserSettingServiceImplTest {
         var row = new UserSettingDO();
         row.setDefaultBackgroundKey(key);
         when(settings.get()).thenReturn(row);
+        when(settings.update(any())).thenAnswer(call -> new com.voice.config.model.ConfigChange<>(
+                row.clone(UserSettingCommand.class), call.getArgument(0, UserSettingCommand.class)));
         when(resources.find(eq(ImageScene.ADMIN), any())).thenReturn(new MediaResourceDO());
     }
 

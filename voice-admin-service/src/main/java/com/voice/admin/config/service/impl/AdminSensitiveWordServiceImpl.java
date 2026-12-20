@@ -7,8 +7,8 @@ import com.voice.admin.config.service.AdminSensitiveWordService;
 import com.voice.admin.support.AdminAudit;
 import com.voice.common.api.OffsetPage;
 import com.voice.common.bean.ObjectUtils;
-import com.voice.config.dataobject.SensitiveWordDO;
 import com.voice.config.model.SensitiveWordQuery;
+import com.voice.config.dataobject.SensitiveWordDO;
 import com.voice.config.model.command.SensitiveWordCommand;
 import com.voice.config.service.SensitiveWordService;
 import jakarta.annotation.Resource;
@@ -50,19 +50,17 @@ public class AdminSensitiveWordServiceImpl implements AdminSensitiveWordService 
 
     @Override
     public void update(long id, AdminSensitiveWordSaveDTO request) {
-        SensitiveWordDO before = words.get(id);
-        words.update(id, request.clone(SensitiveWordCommand.class));
-        AdminAudit.set(String.valueOf(id), text(before), text(request));
+        var change = words.update(id, request.clone(SensitiveWordCommand.class));
+        AdminAudit.set(String.valueOf(id), text(change.before()), text(change.after()));
     }
 
     @Override
     public void delete(long id) {
-        SensitiveWordDO before = words.get(id);
-        words.delete(id);
+        var before = words.delete(id);
         AdminAudit.set(String.valueOf(id), text(before), null);
     }
 
-    private static String text(SensitiveWordDO row) {
+    private static String text(SensitiveWordCommand row) {
         return row.getWordType() + " " + row.getWord();
     }
 

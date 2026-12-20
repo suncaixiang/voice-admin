@@ -11,7 +11,6 @@ import com.voice.infrastructure.media.MediaStorageService;
 import com.voice.user.service.MediaReviewService;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -47,8 +46,17 @@ public class AdminMediaReviewServiceImpl implements AdminMediaReviewService {
      * 批量审核。同一批在 voice 库里一起提交，结论相同。
      */
     @Override
-    @Transactional(transactionManager = "userTransactionManager")
     public void decide(AdminMediaReviewDecision request) {
-        reviews.decide(request.getIds(), Boolean.TRUE.equals(request.getPassed()), AdminContext.require().userId(), request.getMessage());
+        long reviewer = AdminContext.require().userId();
+        boolean passed = Boolean.TRUE.equals(request.getPassed());
+        try {
+            reviews.decide(request.getIds(), passed, reviewer, request.getMessage());
+        } catch (org.springframework.dao.ConcurrencyFailureException ex) {
+            // Core 代理已回滚整批。仅 MySQL 选为死锁牺牲者时重试一次，不重试业务冲突和超时。
+            if (!(ex.getMostSpecificCause() instanceof java.sql.SQLException sql) || sql.getErrorCode() != 1213) {
+                throw ex;
+            }
+            reviews.decide(request.getIds(), passed, reviewer, request.getMessage());
+        }
     }
 }
