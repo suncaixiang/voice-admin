@@ -122,6 +122,8 @@
 | | Banner 管理 | ConfigBanner | `/config/banners` | `config/banner/index` | `config:banner:list` |
 | 用户管理 `/user` | 动态管理 | UserMoment | `/user/moments` | `user/moment/index` | `user:moment:list` |
 | | 用户反馈 | UserFeedback | `/user/feedback` | `user/feedback/index` | `user:feedback:list` |
+| | [举报管理](../../voice-app/voice-app-web/docs/report.md#运营后台) | UserReport | `/user/report` | `user/report/index` | `user:report:list` |
+| | 处理举报 | | | | `user:report:handle` |
 | 房间管理 `/room` | 房间列表 | RoomList | `/room/list` | `room/list/index` | `room:list` |
 | | 房间背景 | RoomBackground | `/room/backgrounds` | `room/background/index` | `room:background:list` |
 

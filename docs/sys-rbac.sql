@@ -347,6 +347,18 @@ FROM sys_menu d
 WHERE d.menu_type = 'DIRECTORY' AND d.route_path = '/user' AND d.deleted = 0
   AND NOT EXISTS (SELECT 1 FROM sys_menu WHERE permission_code = 'user:feedback:list');
 
+INSERT INTO sys_menu (parent_id, menu_name, menu_type, route_name, route_path, component, permission_code, sort, visible, status)
+SELECT d.id, '举报管理', 'MENU', 'UserReport', '/user/report', 'user/report/index', 'user:report:list', 3, 1, 'ENABLED'
+FROM sys_menu d
+WHERE d.menu_type = 'DIRECTORY' AND d.route_path = '/user' AND d.deleted = 0
+  AND NOT EXISTS (SELECT 1 FROM sys_menu WHERE permission_code = 'user:report:list');
+
+INSERT INTO sys_menu (parent_id, menu_name, menu_type, permission_code, sort, visible, status)
+SELECT m.id, '处理举报', 'BUTTON', 'user:report:handle', 1, 1, 'ENABLED'
+FROM sys_menu m
+WHERE m.permission_code = 'user:report:list' AND m.deleted = 0
+  AND NOT EXISTS (SELECT 1 FROM sys_menu WHERE permission_code = 'user:report:handle');
+
 INSERT INTO sys_menu (parent_id, menu_name, menu_type, route_name, route_path, icon, sort, visible, status)
 SELECT 0, '房间管理', 'DIRECTORY', 'Room', '/room', 'home', 4, 1, 'ENABLED'
 WHERE NOT EXISTS (
