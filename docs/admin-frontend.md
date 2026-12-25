@@ -126,6 +126,7 @@
 | | 处理举报 | | | | `user:report:handle` |
 | 房间管理 `/room` | 房间列表 | RoomList | `/room/list` | `room/list/index` | `room:list` |
 | | 房间背景 | RoomBackground | `/room/backgrounds` | `room/background/index` | `room:background:list` |
+| | 解散申请 | RoomDissolve | `/room/dissolve` | `room/dissolve/index` | `room:dissolve:list` |
 
 目录图标：系统设置为 `setting`，基础配置管理为 `control`，用户管理为 `user`，房间管理为 `home`。
 
@@ -257,6 +258,8 @@
 
 ### 5.1 屏蔽词
 
+增删改成功后服务端自动通知各端全量刷新词库，后台无需额外调用同步接口。
+
 匹配时不区分阿语和英语，也不区分大小写。类型只给后台分类。
 
 | 方法 | 路径 | 权限 |
@@ -322,7 +325,7 @@
 }
 ```
 
-提交待审或当前结论为拒绝时，头像按用户性别选择默认图，未透露性别时用 `defaultAvatarUndisclosedKey`。背景图使用 `defaultBackgroundKey`，动态使用 `defaultMomentKey`。房间封面移至第 5.6 节的房间设置表单。
+没有可见头像时，按用户性别选择默认图，未透露性别时用 `defaultAvatarUndisclosedKey`。背景图使用 `defaultBackgroundKey`，动态使用 `defaultMomentKey`。房间封面移至第 5.6 节的房间设置表单。
 
 ### 5.3 国家配置
 
@@ -367,18 +370,18 @@
 
 ### 5.4 图片审核
 
-待审场景包含头像、背景图、动态图和房间封面。机审异步执行，机审通过、拒绝、尚未完成或不可用时均可人工审核。机审通过即可展示，人工通过可纠正机审拒绝，人工拒绝立即撤回原图。人工定案后，迟到的机审结果只留档。审核通过不推送。
+待审场景包含头像、背景图、动态图和房间封面。机审异步执行，机审通过、拒绝、尚未完成或不可用时均可人工审核。机审通过即可展示，人工通过可纠正机审拒绝，人工拒绝立即撤回原图。人工定案后，迟到的机审结果只留档。动态和房间沿用各自的业务通知。
 
 | 方法 | 路径 | 权限 |
 |---|---|---|
 | GET | `/config/media-reviews/list` | `config:media-review:list` |
 | POST | `/config/media-reviews/decide` | `config:media-review:decide` |
 
-列表只有分页，没有筛选。按审核记录从新到旧。
+列表只有分页，没有筛选。按审核记录从新到旧。`machineStatus` 表示机审结论（`PENDING`、`PASS`、`REJECT`、`UNAVAILABLE`），`humanStatus` 表示人工进度（当前列表中为 `PENDING`），`effectiveStatus` 表示单图生效状态（`PENDING`、`PASSED`、`REJECTED`）。详见[图片审核展示](../../voice-app/voice-app-web/docs/image-review.md)。
 
 字段为 `id`、`userId`、`scene`（`AVATAR`、`BACKGROUND`、`MOMENT` 或 `ROOM_COVER`）、`momentId`、`objectKey`、`url`、`created`。审核请求提交审核记录 `id`。`momentId` 只在动态图有值。
 
-`url` 用于预览待审图片。`userId` 有值时为 8 位用户号。`ROOM_COVER` 的 `userId` 和 `momentId` 均可为空，无房间跳转字段，按“房间封面”展示并隐藏用户和动态跳转。通过后客户端可展示封面，拒绝时继续使用默认图。
+`url` 用于预览待审图片。`userId` 有值时为 8 位用户号。`ROOM_COVER` 的 `userId` 和 `momentId` 均可为空，无房间跳转字段，按“房间封面”展示并隐藏用户和动态跳转。普通房间列表在替换待审时展示旧公开图或默认图，拒绝后展示默认图。
 
 通过和拒绝走同一个接口。`passed` 为 `true` 表示通过，`false` 表示拒绝。一次 1 到 100 条，同一批使用同一个结论，重复的主键只处理一次。
 
@@ -386,7 +389,7 @@
 { "ids": [1, 2], "passed": true, "message": "可选，最长128个字符" }
 ```
 
-头像或背景图通过后，这张新图成为该用户已公开的图。拒绝后改成用户设置里对应的默认图；没有配置默认图时清空。动态图通过后该位置展示原图；拒绝后该位置展示默认动态图，帖不整单作废。该帖全部图都结束后才会进入广场。换图已取消或已人工定案时整批失败，刷新列表后再操作。
+头像和个人背景待审时本人看新图，其他人看旧公开图或默认图。通过后公开新图，拒绝后展示当前默认图。动态待审时仅作者可见全部原图。全部审完后拒绝位显示默认图，无正文且全部被拒绝时整帖隐藏。换图已取消或已人工定案时整批失败，刷新列表后再操作。
 
 审核时记录已无效可能返回 `40000`，并发更新冲突可能返回 `40900`。整批失败后保留提示，重新加载待审列表再选择，不自动重放原批次。
 
@@ -465,7 +468,7 @@
 }
 ```
 
-保存成功返回 `code=0`，`data` 为空。刷新详情回显最新值。默认封面用于待审或被拒的房间封面。麦位配置仅影响后续 App 建房和后台代建。下调管理员人数不会移除已有管理员，达到上限后无法新增。
+保存成功返回 `code=0`，`data` 为空。刷新详情回显最新值。默认封面用于无可见封面或新封面被拒的房间。麦位配置仅影响后续 App 建房和后台代建。下调管理员人数不会移除已有管理员，达到上限后无法新增。
 
 ## 6. 用户管理
 
@@ -547,6 +550,11 @@
         "issueType": "VOICE_ROOM",
         "description": "进房后听不到声音",
         "whatsapp": "0012345678",
+        "appVersion": "1.2.3",
+        "platform": "ANDROID",
+        "deviceModel": "SM-S928B",
+        "osVersion": "15",
+        "language": "ar",
         "created": "2026-12-17T10:15:30",
         "urlList": [
           "https://cdn.example.invalid/feedback/20261217/0123456789abcdef0123456789abcdef.png",
@@ -573,9 +581,15 @@ HTTP 2xx 且 `code = 0` 表示成功。`data.items` 是当前页数组，无记�
 | `issueType` | string | 按后台类型选项映射中文文案，未匹配时显示原代码 |
 | `description` | string | 以纯文本展示，保留换行，不解析 HTML |
 | `whatsapp` | string 或 null | 未填写时可显示「—」。保留前导零，不转为数字 |
+| `appVersion` | string 或 null | 提交反馈时的 App 版本号 |
+| `platform` | string 或 null | 手机平台，`IOS` 或 `ANDROID` |
+| `deviceModel` | string 或 null | 手机机型，按原文展示 |
+| `osVersion` | string 或 null | 操作系统版本，保留完整版本字符串 |
+| `language` | string 或 null | 提交时的客户端语言标签 |
 | `created` | string | 提交时间，UTC+3，示例字符串未附时区，不能直接当成 UTC |
 | `urlList` | string[] | 图片和视频的完整地址，按提交顺序排列，最多 3 项。纯文字反馈为 `[]` |
 
+- 建议将上述五项合并在「客户端环境」列，按纯文本渲染。每个字段均可为空，缺失时显示「—」。匿名反馈也可展示设备信息，无需查询账号。列表请求及筛选条件不变。
 - 遍历 `urlList`，按 URL 路径的扩展名选择预览方式。`.mp4` 和 `.mov` 使用视频播放器，其余按图片展示。浏览器无法预览时可提供打开原文件的入口。
 - 直接使用返回的地址，不拼接域名，不向文件地址转发后台登录头。请勿在日志中记录附件链接。
 - 超级管理员可直接查看。其他角色在角色管理中分配「用户管理 → 用户反馈」后刷新菜单和权限。无需展示审核、处理状态或回复按钮。
@@ -602,6 +616,8 @@ HTTP 2xx 且 `code = 0` 表示成功。`data.items` 是当前页数组，无记�
 | GET | `/room/list` | `room:list` |
 | POST | `/room/create` | `room:create` |
 | POST | `/room/{roomNo}/dissolve` | `room:dissolve` |
+| POST | `/room/dissolve/list` | `room:dissolve:list` |
+| POST | `/room/dissolve/review` | `room:dissolve:review` |
 
 列表筛选（query）：`ownerUserId`（8 位用户号）、`status`（`ACTIVE` / `DISSOLVED`，空表示全部），加上 `page`、`size`。按主键从新到旧。含已解散。
 
@@ -621,7 +637,9 @@ HTTP 2xx 且 `code = 0` 表示成功。`data.items` 是当前页数组，无记�
 
 `ownerUserId`、`roomName` 必填。封面、背景、简介可空。该用户已有 `ACTIVE` 房间时返回 `40903`。资料未完成返回 `40310`。背景必须是启用中的图库对象键。
 
-解散使用列表返回的 7 位字符串 `roomNo`，保留前导零。示例为 `POST /admin/room/4829173/dissolve`，无请求体。仅有 `room:dissolve` 权限且房间为 `ACTIVE` 时展示按钮。后台使用后台 Token，无需 App 的 `X-Room-Session-Id`。成功后刷新列表，已解散再解散会失败。
+解散使用列表返回的 7 位字符串 `roomNo`，保留前导零。示例为 `POST /admin/room/4829173/dissolve`，无请求体。仅有 `room:dissolve` 权限且房间为 `ACTIVE` 时展示按钮。后台使用后台 Token，无需 App 的 `X-Room-Session-Id`。成功后刷新列表，已解散再解散会失败。有待审申请时，直接解散同步结束该申请。
+
+「解散申请」页面按 `roomNo`、`reviewStatus` 筛选。新增 `OWNER_CANCELLED`（房主注销）筛选和展示，显示系统备注，审核人为空，仅 `PENDING` 展示审核按钮。房主注销时若无待审申请，不新增申请记录。运营通过和拒绝共用审核接口，按申请 `id` 处理。满 48 小时仍未处理时自动通过。完整请求、响应及状态见[房间解散申请对接](../../voice-app/voice-app-web/docs/room-dissolve.md)。
 
 ### 7.2 房间背景
 

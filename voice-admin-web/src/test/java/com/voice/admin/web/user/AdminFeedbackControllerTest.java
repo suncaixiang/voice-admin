@@ -87,6 +87,11 @@ class AdminFeedbackControllerTest {
         row.setIssueType("CHAT");
         row.setDescription("聊天异常");
         row.setWhatsapp("00128");
+        row.setAppVersion("1.2.3");
+        row.setPlatform("ANDROID");
+        row.setDeviceModel("SM-S928B");
+        row.setOsVersion("15");
+        row.setLanguage("zh-CN");
         row.setObjectKeys(List.of("feedback/clip.mov", "feedback/photo.png"));
         when(storage.publicUrl("feedback/clip.mov")).thenReturn("https://cdn.example.invalid/feedback/clip.mov");
         when(storage.publicUrl("feedback/photo.png")).thenReturn("https://cdn.example.invalid/feedback/photo.png");
@@ -103,6 +108,17 @@ class AdminFeedbackControllerTest {
                 .andExpect(jsonPath("$.data.items[0].userId").value("01234567"))
                 .andExpect(jsonPath("$.data.items[0].description").value("聊天异常"))
                 .andExpect(jsonPath("$.data.items[0].whatsapp").value("00128"))
+                .andExpect(jsonPath("$.data.items[0].appVersion").value("1.2.3"))
+                .andExpect(jsonPath("$.data.items[0].platform").value("ANDROID"))
+                .andExpect(jsonPath("$.data.items[0].deviceModel").value("SM-S928B"))
+                .andExpect(jsonPath("$.data.items[0].osVersion").value("15"))
+                .andExpect(jsonPath("$.data.items[0].language").value("zh-CN"))
+                .andExpect(jsonPath("$.data.items[0].deviceId").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$.data.items[1].appVersion").doesNotExist())
+                .andExpect(jsonPath("$.data.items[1].deviceModel").doesNotExist())
+                .andExpect(jsonPath("$.data.items[1].osVersion").doesNotExist())
+                .andExpect(jsonPath("$.data.items[1].platform").doesNotExist())
+                .andExpect(jsonPath("$.data.items[1].language").doesNotExist())
                 .andExpect(jsonPath("$.data.items[0].urlList.length()").value(2))
                 .andExpect(jsonPath("$.data.items[0].urlList[0]").value("https://cdn.example.invalid/feedback/clip.mov"))
                 .andExpect(jsonPath("$.data.items[0].urlList[1]").value("https://cdn.example.invalid/feedback/photo.png"))
@@ -129,6 +145,7 @@ class AdminFeedbackControllerTest {
         var row = new AdminFeedbackView();
         row.setIssueType("LOGIN_REGISTRATION");
         row.setDescription("无法登录");
+        row.setDeviceModel("iPhone 15 Pro");
         row.setObjectKeys(List.of());
         when(feedback.page(any())).thenReturn(new OffsetPage<>(List.of(row), 1, 1, 20));
         mvc.perform(post("/user/feedback/list").contentType(MediaType.APPLICATION_JSON).content("""
@@ -136,6 +153,7 @@ class AdminFeedbackControllerTest {
                 """)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.items[0].issueType").value("LOGIN_REGISTRATION"))
                 .andExpect(jsonPath("$.data.items[0].userId").isEmpty())
+                .andExpect(jsonPath("$.data.items[0].deviceModel").value("iPhone 15 Pro"))
                 .andExpect(jsonPath("$.data.items[0].urlList").isEmpty());
         verifyNoInteractions(storage);
     }

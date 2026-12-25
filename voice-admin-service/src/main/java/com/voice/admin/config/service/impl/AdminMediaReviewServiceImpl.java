@@ -29,7 +29,7 @@ public class AdminMediaReviewServiceImpl implements AdminMediaReviewService {
     private MediaStorageService storage;
 
     /**
-     * 查询机器初审已通过、还在等人工复审的图片。
+     * 查询仍待人工复审的原图及当前有效结论。
      */
     @Override
     public OffsetPage<AdminMediaReviewVO> page(PageParam query) {

@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -45,6 +47,28 @@ class AdminMediaReviewRetryTest {
     @AfterEach
     void clear() {
         AdminContext.clear();
+    }
+
+    /** 审核列表同时保留原图、机审结论、人工进度和当前展示结论。 */
+    @Test
+    void pendingListIncludesAllReviewStates() {
+        var storage = mock(com.voice.infrastructure.media.MediaStorageService.class);
+        ReflectionTestUtils.setField(service, "storage", storage);
+        var item = new com.voice.user.model.MediaReviewItem();
+        item.setMachineStatus("REJECT");
+        item.setHumanStatus("PENDING");
+        item.setEffectiveStatus("REJECTED");
+        item.setObjectKey("original");
+        when(storage.publicUrl("original")).thenReturn("original-url");
+        var query = new com.voice.common.api.PageParam();
+        query.setPage(1);
+        query.setSize(20);
+        when(core.pending(1, 20)).thenReturn(new com.voice.common.api.OffsetPage<>(List.of(item), 1, 1, 20));
+        var result = service.page(query).items().getFirst();
+        assertEquals("original-url", result.getUrl());
+        assertEquals("REJECT", result.getMachineStatus());
+        assertEquals("PENDING", result.getHumanStatus());
+        assertEquals("REJECTED", result.getEffectiveStatus());
     }
 
     /** 首次被选为死锁回滚事务后，原审核人重试全部记录一次。 */

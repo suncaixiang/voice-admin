@@ -2,6 +2,9 @@ package com.voice.admin.room.service;
 
 import com.voice.admin.module.room.model.request.AdminRoomBackgroundPageQuery;
 import com.voice.admin.module.room.model.request.AdminRoomBackgroundSaveDTO;
+import com.voice.admin.module.room.model.request.AdminRoomDissolvePageQuery;
+import com.voice.admin.module.room.model.request.AdminRoomDissolveReviewDTO;
+import com.voice.admin.module.room.model.response.AdminRoomDissolveVO;
 import com.voice.admin.module.room.model.request.AdminRoomCreateDTO;
 import com.voice.admin.module.room.model.request.AdminRoomPageQuery;
 import com.voice.admin.module.room.model.response.AdminRoomBackgroundVO;
@@ -36,6 +39,12 @@ public interface AdminRoomService {
      * @param roomNo 7 位房间号
      */
     void dissolve(String roomNo);
+
+    /** 分页展示解散申请和处理结果。 */
+    OffsetPage<AdminRoomDissolveVO> dissolveRequests(AdminRoomDissolvePageQuery query);
+
+    /** 通过或拒绝待审申请。 */
+    void reviewDissolve(AdminRoomDissolveReviewDTO request);
 
     /**
      * 背景图库分页。含停用。

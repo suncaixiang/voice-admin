@@ -1,5 +1,8 @@
 package com.voice.admin.web.room;
 
+import com.voice.admin.module.room.model.request.AdminRoomDissolvePageQuery;
+import com.voice.admin.module.room.model.request.AdminRoomDissolveReviewDTO;
+import com.voice.admin.module.room.model.response.AdminRoomDissolveVO;
 import com.voice.admin.module.room.model.request.AdminRoomCreateDTO;
 import com.voice.admin.module.room.model.request.AdminRoomPageQuery;
 import com.voice.admin.module.room.model.response.AdminRoomVO;
@@ -55,6 +58,25 @@ public class AdminRoomController {
     @PostMapping("/create")
     public ApiResponse<AdminRoomVO> create(@Valid @RequestBody AdminRoomCreateDTO request) {
         return ApiResponse.ok(rooms.create(request), RequestIds.current());
+    }
+
+    /** 按申请到期时间展示记录。 */
+    @Operation(summary = "房间解散申请列表")
+    @RequirePermission("room:dissolve:list")
+    @PostMapping("/dissolve/list")
+    public ApiResponse<OffsetPage<AdminRoomDissolveVO>> dissolveRequests(
+            @Valid @RequestBody AdminRoomDissolvePageQuery query) {
+        return ApiResponse.ok(rooms.dissolveRequests(query), RequestIds.current());
+    }
+
+    /** 按申请编号审核，防止误处理同一房间后续的新申请。 */
+    @Operation(summary = "审核房间解散申请")
+    @RequirePermission("room:dissolve:review")
+    @AdminOperation(module = "房间", type = AdminOperationType.UPDATE, description = "审核解散申请")
+    @PostMapping("/dissolve/review")
+    public ApiResponse<Void> reviewDissolve(@Valid @RequestBody AdminRoomDissolveReviewDTO request) {
+        rooms.reviewDissolve(request);
+        return ApiResponse.ok(null, RequestIds.current());
     }
 
     /**

@@ -397,6 +397,18 @@ JOIN (
 WHERE m.permission_code = 'room:background:list' AND m.deleted = 0
   AND NOT EXISTS (SELECT 1 FROM sys_menu e WHERE e.permission_code = x.permission_code);
 
+INSERT INTO sys_menu (parent_id, menu_name, menu_type, route_name, route_path, component, permission_code, sort, visible, status)
+SELECT d.id, '解散申请', 'MENU', 'RoomDissolve', '/room/dissolve', 'room/dissolve/index', 'room:dissolve:list', 3, 1, 'ENABLED'
+FROM sys_menu d
+WHERE d.menu_type = 'DIRECTORY' AND d.route_path = '/room' AND d.deleted = 0
+  AND NOT EXISTS (SELECT 1 FROM sys_menu WHERE permission_code = 'room:dissolve:list');
+
+INSERT INTO sys_menu (parent_id, menu_name, menu_type, permission_code, sort, visible, status)
+SELECT m.id, '审核解散申请', 'BUTTON', 'room:dissolve:review', 1, 1, 'ENABLED'
+FROM sys_menu m
+WHERE m.permission_code = 'room:dissolve:list' AND m.deleted = 0
+  AND NOT EXISTS (SELECT 1 FROM sys_menu WHERE permission_code = 'room:dissolve:review');
+
 INSERT INTO sys_role_menu (role_id, menu_id)
 SELECT r.id, m.id
 FROM sys_role r

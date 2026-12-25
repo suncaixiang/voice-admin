@@ -4,7 +4,16 @@ import com.voice.admin.support.AdminContext;
 import com.voice.room.service.RoomBackgroundService;
 import com.voice.admin.module.room.model.request.AdminRoomBackgroundPageQuery;
 import com.voice.admin.module.room.model.request.AdminRoomBackgroundSaveDTO;
+import com.voice.admin.module.room.model.request.AdminRoomDissolvePageQuery;
+import com.voice.admin.module.room.model.request.AdminRoomDissolveReviewDTO;
+import com.voice.admin.module.room.model.response.AdminRoomDissolveVO;
 import com.voice.admin.module.room.model.request.AdminRoomCreateDTO;
+import com.voice.common.text.Texts;
+import com.voice.room.enums.RoomDissolveReviewStatus;
+import com.voice.room.model.RoomDissolveQuery;
+import com.voice.room.model.RoomDissolveView;
+import com.voice.room.model.command.RoomDissolveReviewCommand;
+import com.voice.room.service.RoomDissolveService;
 import com.voice.admin.module.room.model.request.AdminRoomPageQuery;
 import com.voice.admin.module.room.model.response.AdminRoomBackgroundVO;
 import com.voice.admin.module.room.model.response.AdminRoomVO;
@@ -36,6 +45,9 @@ public class AdminRoomServiceImpl implements AdminRoomService {
     /** 房间规则。 */
     @Resource
     private RoomService rooms;
+    /** 房主解散申请及运营审核。 */
+    @Resource
+    private RoomDissolveService dissolutions;
     /** 运营图库读写独立于房间列表。 */
     @Resource
     private RoomBackgroundService backgrounds;
@@ -69,6 +81,36 @@ public class AdminRoomServiceImpl implements AdminRoomService {
         RoomView created = rooms.createByAdmin(command, AdminContext.require().userId());
         AdminAudit.set(created.getRoomNo(), "", request.getOwnerUserId() + " " + request.getRoomName());
         return room(created);
+    }
+
+    /** 空筛选项不参与查询。 */
+    @Override
+    public OffsetPage<AdminRoomDissolveVO> dissolveRequests(AdminRoomDissolvePageQuery query) {
+        var condition = query.clone(RoomDissolveQuery.class);
+        condition.setRoomNo(Texts.blankToNull(query.getRoomNo()));
+        String status = Texts.blankToNull(query.getReviewStatus());
+        condition.setReviewStatus(status == null ? null : RoomDissolveReviewStatus.parse(status));
+        var result = dissolutions.page(condition);
+        var items = result.items().stream().map(AdminRoomServiceImpl::dissolveRequest).toList();
+        return new OffsetPage<>(items, result.total(), result.page(), result.size());
+    }
+
+    /** 编号按字符串返回，避免前端数字精度丢失。 */
+    private static AdminRoomDissolveVO dissolveRequest(RoomDissolveView row) {
+        var item = row.clone(AdminRoomDissolveVO.class);
+        item.setId(row.getId().toString());
+        item.setReviewStatus(row.getReviewStatus().name());
+        item.setReviewStatusName(row.getReviewStatus().getLabel());
+        return item;
+    }
+
+    /** 操作人取自后台账号，审计摘要不复制内部备注。 */
+    @Override
+    public void reviewDissolve(AdminRoomDissolveReviewDTO request) {
+        var status = RoomDissolveReviewStatus.parse(request.reviewStatus());
+        dissolutions.review(new RoomDissolveReviewCommand(request.id(), status,
+                AdminContext.require().userId(), Texts.blankToNull(request.reviewRemark())));
+        AdminAudit.set(request.id().toString(), RoomDissolveReviewStatus.PENDING.name(), status.name());
     }
 
     /**

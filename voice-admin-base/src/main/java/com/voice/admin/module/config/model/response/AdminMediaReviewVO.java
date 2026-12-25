@@ -34,6 +34,12 @@ public class AdminMediaReviewVO extends AbstractObject {
     /** 待审新图的公开地址。 */
     @Schema(description = "待审新图地址")
     private String url;
+    /** 机审结果，包含尚未返回或暂不可用。 */
+    private String machineStatus;
+    /** 人工审核状态。 */
+    private String humanStatus;
+    /** 当前生效的展示状态，和人工待审进度独立。 */
+    private String effectiveStatus;
     /** 审核记录创建时间。 */
     @Schema(description = "创建时间")
     private LocalDateTime created;
